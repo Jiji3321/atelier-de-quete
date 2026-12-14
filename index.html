@@ -53,7 +53,7 @@
 </fieldset>
 </section>
 <section class="preview" aria-label="Aperçu">
-<canvas id="cv" width="1300" height="1000" role="img" aria-label="Aperçu de la quête sur parchemin"></canvas>
+<canvas id="cv" width="1240" height="1754" role="img" aria-label="Aperçu de la quête sur parchemin"></canvas>
 <div class="actions">
 <button id="png">Télécharger le PNG</button>
 <button id="copy" class="alt">Copier le texte</button>
@@ -79,7 +79,9 @@ const PRESETS={
   'S-002':{title:'Ce qui repose sous les pierres',type:'group',mission:'Prise d’information',subject:'sur un objet inconnu signalé dans le cimetière et sur les phénomènes qui s’y produisent, sans le déplacer',place:'Ancien cimetière oublié',desc:'Quête réservée aux aventuriers expérimentés. Le lieu exact est communiqué aux aventuriers sélectionnés.'}
 };
 const F='"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
-const W=1300;
+// Image A4 portrait à 150 ppp. W est la largeur de travail : plus elle est grande, plus le texte est petit.
+const A4W=1240,A4H=1754,WMIN=1000;
+let W=WMIN;
 const $=id=>document.getElementById(id);
 const cv=$('cv');
 RANKS.forEach((r,i)=>$('rank').add(new Option('Rang '+r+' · '+RNAME[i].split(' ')[0],i)));
@@ -191,8 +193,8 @@ function seal(c,x,y,letter){
   c.fillStyle='#EFE6D2';c.textAlign='center';c.font='800 70px '+F;c.fillText(letter,0,24);
   c.restore();
 }
-function render(c,s,draw){
-  const X=110,MW=W-2*X,CX=W/2,HW=MW-300,CW=510,X2=W-X-CW,INK='#2A1F16',BR='#6B4A2C',RED='#A8231B';
+function render(c,s,draw,gap=0,foot=0){
+  const X=100,MW=W-2*X,CX=W/2,HW=MW-300,CW=(MW-40)/2,X2=W-X-CW,INK='#2A1F16',BR='#6B4A2C',RED='#A8231B';
   let y=140;
   function put(t,font,col,x,al,lh,mw){
     c.font=font;c.fillStyle=col;c.textAlign=al;
@@ -202,24 +204,24 @@ function render(c,s,draw){
     c.shadowColor='transparent';c.letterSpacing='0px';
   }
   function rule(){if(draw){c.strokeStyle='rgba(90,60,35,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(X,y);c.lineTo(W-X,y);c.stroke()}}
-  function block(label,text,x=X,mw=MW){put(label,'700 24px '+F,RED,x,'left',34,mw);put(text,'500 29px '+F,INK,x,'left',44,mw);y+=22}
+  function block(label,text,x=X,mw=MW){put(label,'700 24px '+F,RED,x,'left',34,mw);put(text,'500 29px '+F,INK,x,'left',44,mw);y+=22+gap}
   // Deux blocs côte à côte : la suite reprend sous le plus long.
   function columns(left,right){const top=y;left();const end=y;y=top;right();y=Math.max(y,end)}
   put(s.club,'800 54px '+F,INK,CX,'center',64,HW);
   put('Quête n° '+s.code,'500 26px '+F,BR,CX,'center',40,HW);
   if(draw)seal(c,W-X-66,158,s.rank);
-  y+=6;rule();y+=66;
+  y+=6+gap/2;rule();y+=66+gap/2;
   put(s.title,'800 50px '+F,INK,CX,'center',64,MW);
   put('Rang '+s.rank+' · '+s.rname+' · '+s.type+' · '+s.mission,'500 24px '+F,BR,CX,'center',36,MW);
-  y+=30;
+  y+=30+gap;
   columns(()=>block('Lieu',s.place,X,CW),
     ()=>block('Participants',s.solo?'1 aventurier (solo)':'Jusqu’à '+s.party+' aventuriers',X2,CW));
   if(s.desc)block('Description',s.desc);
   block('Objectif',s.goal);
-  y-=14;rule();y+=52;
+  y-=14;rule();y+=52+gap/2;
   columns(()=>{
     put('Récompense','800 34px '+F,INK,X,'left',62,CW);
-    put(money(s.reward),'800 50px '+F,RED,X,'left',42,CW);
+    put(money(s.reward),'800 40px '+F,RED,X,'left',42,CW);
     if(!s.solo)put('par personne','500 24px '+F,BR,X,'left',38,CW);
     if(s.bonus)put('+ Bonus possible : '+s.bonus,'500 26px '+F,INK,X,'left',38,CW);
   },()=>{
@@ -227,18 +229,20 @@ function render(c,s,draw){
     block('Personne à contacter',s.contact,X2,CW);
     y-=14;put(s.report,'500 24px '+F,BR,X2,'left',36,CW);
   });
-  y+=6;rule();y+=44;
+  y=Math.max(y+6+gap/2,foot);rule();y+=44;
   put('Contrat émis par les Anciens de '+s.club,'500 22px '+F,BR,CX,'center',34,MW);
   return y;
 }
 let pending=false;
 function draw(){
   const s=get(),c=cv.getContext('2d');
-  cv.width=W;cv.height=3200;
-  const end=render(c,s,false);
-  const H=Math.max(800,Math.ceil(end+110));
-  cv.width=W;cv.height=H;
-  paper(c,H);render(c,s,true);
+  cv.width=A4W;cv.height=A4H;
+  // Agrandit la page de travail jusqu'à ce que tout le contenu tienne sur l'A4.
+  let H,end;W=WMIN-40;
+  do{W+=40;H=W*A4H/A4W;end=render(c,s,false)}while(end+75>H&&W<4000);
+  const gap=Math.min(44,Math.max(0,(H-75-end)/7));
+  c.setTransform(A4W/W,0,0,A4W/W,0,0);
+  paper(c,H);render(c,s,true,gap,H-75-78);
   $('out').value=makeText(s);
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
