@@ -53,7 +53,7 @@
 </fieldset>
 </section>
 <section class="preview" aria-label="Aperçu">
-<canvas id="cv" width="900" height="1200" role="img" aria-label="Aperçu de la quête sur parchemin"></canvas>
+<canvas id="cv" width="1300" height="1000" role="img" aria-label="Aperçu de la quête sur parchemin"></canvas>
 <div class="actions">
 <button id="png">Télécharger le PNG</button>
 <button id="copy" class="alt">Copier le texte</button>
@@ -79,7 +79,7 @@ const PRESETS={
   'S-002':{title:'Ce qui repose sous les pierres',type:'group',mission:'Prise d’information',subject:'sur un objet inconnu signalé dans le cimetière et sur les phénomènes qui s’y produisent, sans le déplacer',place:'Ancien cimetière oublié',desc:'Quête réservée aux aventuriers expérimentés. Le lieu exact est communiqué aux aventuriers sélectionnés.'}
 };
 const F='"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
-const W=900;
+const W=1300;
 const $=id=>document.getElementById(id);
 const cv=$('cv');
 RANKS.forEach((r,i)=>$('rank').add(new Option('Rang '+r+' · '+RNAME[i].split(' ')[0],i)));
@@ -192,7 +192,7 @@ function seal(c,x,y,letter){
   c.restore();
 }
 function render(c,s,draw){
-  const X=120,MW=660,CX=W/2,INK='#2A1F16',BR='#6B4A2C',RED='#A8231B';
+  const X=110,MW=W-2*X,CX=W/2,HW=MW-300,CW=510,X2=W-X-CW,INK='#2A1F16',BR='#6B4A2C',RED='#A8231B';
   let y=140;
   function put(t,font,col,x,al,lh,mw){
     c.font=font;c.fillStyle=col;c.textAlign=al;
@@ -202,29 +202,32 @@ function render(c,s,draw){
     c.shadowColor='transparent';c.letterSpacing='0px';
   }
   function rule(){if(draw){c.strokeStyle='rgba(90,60,35,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(X,y);c.lineTo(W-X,y);c.stroke()}}
-  function block(label,text){put(label,'700 24px '+F,RED,X,'left',34,MW);put(text,'500 29px '+F,INK,X,'left',46,MW);y+=26}
-  put(s.club,'800 54px '+F,INK,CX,'center',64,MW);
-  put('Quête n° '+s.code,'500 26px '+F,BR,CX,'center',40,MW);
+  function block(label,text,x=X,mw=MW){put(label,'700 24px '+F,RED,x,'left',34,mw);put(text,'500 29px '+F,INK,x,'left',44,mw);y+=22}
+  // Deux blocs côte à côte : la suite reprend sous le plus long.
+  function columns(left,right){const top=y;left();const end=y;y=top;right();y=Math.max(y,end)}
+  put(s.club,'800 54px '+F,INK,CX,'center',64,HW);
+  put('Quête n° '+s.code,'500 26px '+F,BR,CX,'center',40,HW);
+  if(draw)seal(c,W-X-66,158,s.rank);
   y+=6;rule();y+=66;
   put(s.title,'800 50px '+F,INK,CX,'center',64,MW);
   put('Rang '+s.rank+' · '+s.rname+' · '+s.type+' · '+s.mission,'500 24px '+F,BR,CX,'center',36,MW);
-  y+=34;
-  block('Lieu',s.place);
+  y+=30;
+  columns(()=>block('Lieu',s.place,X,CW),
+    ()=>block('Participants',s.solo?'1 aventurier (solo)':'Jusqu’à '+s.party+' aventuriers',X2,CW));
   if(s.desc)block('Description',s.desc);
   block('Objectif',s.goal);
-  block('Participants',s.solo?'1 aventurier (solo)':'Jusqu’à '+s.party+' aventuriers');
-  const yr=y;
-  put('Récompense','700 24px '+F,RED,X,'left',34,MW);
-  y+=28;
-  put(money(s.reward),'800 52px '+F,RED,X,'left',62,430);
-  if(!s.solo)put('par personne','500 24px '+F,BR,X,'left',34,430);
-  if(s.bonus)put('+ Bonus possible : '+s.bonus,'500 26px '+F,INK,X,'left',38,430);
-  if(draw)seal(c,W-X-60,yr+100,s.rank);
-  y=Math.max(y+30,yr+190);rule();y+=48;
-  put('Quête à rendre','800 34px '+F,INK,X,'left',50,MW);
-  block('Personne à contacter',s.contact);
-  y-=18;put(s.report,'500 24px '+F,BR,X,'left',36,MW);
-  y+=20;rule();y+=48;
+  y-=14;rule();y+=52;
+  columns(()=>{
+    put('Récompense','800 34px '+F,INK,X,'left',62,CW);
+    put(money(s.reward),'800 50px '+F,RED,X,'left',42,CW);
+    if(!s.solo)put('par personne','500 24px '+F,BR,X,'left',38,CW);
+    if(s.bonus)put('+ Bonus possible : '+s.bonus,'500 26px '+F,INK,X,'left',38,CW);
+  },()=>{
+    put('Quête à rendre','800 34px '+F,INK,X2,'left',50,CW);
+    block('Personne à contacter',s.contact,X2,CW);
+    y-=14;put(s.report,'500 24px '+F,BR,X2,'left',36,CW);
+  });
+  y+=6;rule();y+=44;
   put('Contrat émis par les Anciens de '+s.club,'500 22px '+F,BR,CX,'center',34,MW);
   return y;
 }
@@ -233,7 +236,7 @@ function draw(){
   const s=get(),c=cv.getContext('2d');
   cv.width=W;cv.height=3200;
   const end=render(c,s,false);
-  const H=Math.max(1100,Math.ceil(end+110));
+  const H=Math.max(800,Math.ceil(end+110));
   cv.width=W;cv.height=H;
   paper(c,H);render(c,s,true);
   $('out').value=makeText(s);
