@@ -3,49 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Atelier de quêtes</title>
-<meta name="claude:search" content="Outil pour créer des fiches de quêtes de guilde d’aventuriers sur papier parchemin. On choisit le rang de F à S, solo ou groupe, le type de mission (chasse, exploration, récolte), la rareté du matériau et la récompense. La page calcule la quantité à ramener, affiche la fiche sur un parchemin et permet de télécharger l’image PNG ou de copier le texte.">
+<meta name="description" content="Crée les fiches de quêtes du club Tomodachi sur parchemin : rang, mission, lieu, récompense et personne à contacter pour rendre la quête.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#EFE6D2;--panel:#F8F1E1;--ink:#2A1F16;--soft:#6B5A45;--line:#CDBB92;--accent:#A8231B;--accentink:#F8F1E1;--field:#FFFBF0;color-scheme:light;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1A1A;--panel:#262321;--ink:#EFE6D2;--soft:#B5A68C;--line:#4A4136;--accent:#D4483D;--accentink:#1C1A1A;--field:#1F1D1B;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1C1A1A;--panel:#262321;--ink:#EFE6D2;--soft:#B5A68C;--line:#4A4136;--accent:#D4483D;--accentink:#1C1A1A;--field:#1F1D1B;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;line-height:1.5}
-header{padding:28px 20px 8px;max-width:1180px;margin:0 auto}
-h1{margin:0;font-size:2rem;font-weight:800;letter-spacing:.02em}
-header p{margin:6px 0 0;color:var(--soft)}
-main{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:24px;max-width:1180px;margin:0 auto;padding:16px 20px 40px;align-items:start}
-@media (max-width:860px){main{grid-template-columns:1fr}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
-label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
-label:first-child{margin-top:0}
-input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
-textarea{resize:vertical;min-height:84px}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hint{font-size:.8rem;color:var(--soft);margin:3px 0 0;font-weight:500}
-.preview{display:flex;flex-direction:column;gap:14px;min-width:0}
-canvas{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.28)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-button{font:inherit;font-weight:700;padding:10px 18px;border-radius:4px;cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:var(--accentink)}
-button.alt{background:transparent;color:var(--accent)}
-#msg{min-height:1.4em;text-align:center;color:var(--soft);margin:0}
-#out{min-height:190px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
-.hide{display:none}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
+<nav aria-label="Pages"><a href="./" aria-current="page">Atelier de quêtes</a><a href="club.html">Le club Tomodachi</a></nav>
 <h1>Atelier de quêtes</h1>
 <p>Remplis la fiche : l’aperçu se met à jour, puis télécharge l’image ou copie le texte.</p>
 </header>
 <main>
 <section class="panel" aria-label="Formulaire de quête">
+<label for="preset">Partir d’une quête prête</label><select id="preset"><option value="">Choisir une quête…</option></select>
 <label for="club">Nom du club</label><input id="club" value="Tomodachi">
 <div class="row">
 <div><label for="num">Numéro</label><input id="num" type="number" min="1" value="1"></div>
@@ -54,22 +27,30 @@ button.alt{background:transparent;color:var(--accent)}
 <label for="title">Titre de la quête</label><input id="title" value="La chasse aux jackalopes">
 <div class="row">
 <div><label for="type">Type</label><select id="type"><option value="solo">Solo</option><option value="group" selected>En groupe</option></select></div>
-<div><label for="mission">Mission</label><select id="mission"><option>Chasse</option><option>Exploration</option><option>Récolte</option></select></div>
+<div><label for="mission">Mission</label><select id="mission"><option>Chasse</option><option>Exploration</option><option>Récolte</option><option>Enquête</option><option>Prise d’information</option></select></div>
 </div>
-<label for="mat">Matériau à ramener</label><input id="mat" value="Cornes de jackalope">
+<div id="matRow"><label for="mat">Matériau à ramener</label><input id="mat" value="Cornes de jackalope"></div>
+<div id="subjectRow" class="hide"><label for="subject">Sujet</label><input id="subject" placeholder="sur les lumières vues la nuit"></div>
 <div class="row">
-<div><label for="rarity">Rareté</label><select id="rarity"></select></div>
+<div id="rarityRow"><label for="rarity">Rareté</label><select id="rarity"></select></div>
+<div id="unitRow" class="hide"><label for="unit">À rapporter</label><select id="unit"><option>indices</option><option>témoignages</option><option>informations</option></select></div>
 <div><label for="qty">Quantité</label><input id="qty" type="number" min="1" value="30"></div>
 </div>
-<p class="hint">La quantité se calcule d’après le type, le rang et la rareté (solo 15 à 25, groupe 30 à 55). Tu peux la modifier ensuite.</p>
+<p class="hint" id="qtyHint"></p>
 <div id="partyRow"><label for="party">Participants maximum</label><input id="party" type="number" min="2" max="12" value="5"></div>
-<label for="place">Lieu</label><input id="place" value="Forêt environnante d’Elderwood">
+<label for="place">Lieu</label><select id="place"><option>Elderwood</option><option>Shedwood</option><option>Brûlebrume</option><option>Cimetière</option><option value="perso">Lieu personnalisé…</option></select>
+<div id="placeRow" class="hide"><label for="placeCustom">Nom du lieu</label><input id="placeCustom" placeholder="Vieux moulin, vallée des Brumes"></div>
 <label for="desc">Description</label><textarea id="desc">Plusieurs jackalopes ont été aperçus aux abords des zones boisées. Le club veut en récupérer des spécimens et étudier leurs caractéristiques.</textarea>
 <div class="row">
 <div><label for="reward">Récompense (couronnes)</label><input id="reward" type="number" min="0" value="300"></div>
 <div><label for="bonus">Bonus possible</label><input id="bonus" value="Potion simple"></div>
 </div>
 <p class="hint">La récompense se remplit selon le rang (F : 300, S : 20 000). Tu peux la modifier ensuite.</p>
+<fieldset>
+<legend>Quête à rendre</legend>
+<label for="contact">Personne à contacter</label><input id="contact" value="Ren Masamune">
+<p class="hint">Le joueur s’adresse à cette personne pour rendre la quête et recevoir sa récompense.</p>
+</fieldset>
 </section>
 <section class="preview" aria-label="Aperçu">
 <canvas id="cv" width="900" height="1200" role="img" aria-label="Aperçu de la quête sur parchemin"></canvas>
@@ -87,40 +68,83 @@ const RNAME=['Shoshin 初心','Minarai 見習い','Tanken 探検','Ensei 遠征'
 const REW=[300,500,900,2000,4500,8000,20000];
 const RAR=['Commun','Peu commun','Rare','Très rare','Légendaire'];
 const VERB={Chasse:'Chasser et ramener',Exploration:'Explorer et ramener',Récolte:'Récolter et ramener'};
+const UNIT={Enquête:'indices','Prise d’information':'informations'};
+const BONUS='objet des réserves du club';
+const PRESETS={
+  'F-001':{title:'La chasse aux jackalopes',type:'group',mission:'Chasse',mat:'Cornes de jackalope',rarity:0,place:'Forêt environnante d’Elderwood',bonus:'Potion simple',
+    desc:'Plusieurs jackalopes ont été aperçus aux abords des zones boisées. Le club veut en récupérer des spécimens et étudier leurs caractéristiques.'},
+  'F-002':{title:'Ce que disent les élèves',type:'solo',mission:'Prise d’information',unit:'témoignages',subject:'sur les bruits entendus la nuit près de la bibliothèque',place:'Couloirs et salles communes d’Elderwood'},
+  'D-002':{title:'Les lumières du vieux moulin',type:'group',mission:'Enquête',subject:'permettant d’identifier l’origine des lumières bleutées signalées la nuit',place:'Vieux moulin, vallée des Brumes'},
+  'B-002':{title:'Le voyageur disparu',type:'group',mission:'Enquête',subject:'permettant d’établir ce qui est arrivé à un voyageur disparu',place:'Route du Col des Cendres',desc:'Les indices doivent être accompagnés d’un rapport détaillé.'},
+  'S-002':{title:'Ce qui repose sous les pierres',type:'group',mission:'Prise d’information',subject:'sur un objet inconnu signalé dans le cimetière et sur les phénomènes qui s’y produisent, sans le déplacer',place:'Ancien cimetière oublié',desc:'Quête réservée aux aventuriers expérimentés. Le lieu exact est communiqué aux aventuriers sélectionnés.'}
+};
 const F='"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
 const W=900;
 const $=id=>document.getElementById(id);
 const cv=$('cv');
 RANKS.forEach((r,i)=>$('rank').add(new Option('Rang '+r+' · '+RNAME[i].split(' ')[0],i)));
+Object.keys(PRESETS).forEach(k=>$('preset').add(new Option(k+' · '+PRESETS[k].title,k)));
 RAR.forEach((r,i)=>$('rarity').add(new Option(r,i)));
 
+let wasIntel=false;
 function recalc(which){
   const ri=+$('rank').value, ra=+$('rarity').value, solo=$('type').value==='solo';
+  const unit=UNIT[$('mission').value], intel=!!unit;
   $('partyRow').classList.toggle('hide',solo);
-  if(which==='rank')$('reward').value=REW[ri];
-  if(['rank','rarity','type'].includes(which)||which==='init'){
-    const lo=solo?15:30, hi=solo?25:55;
-    const t=(ri/6+(1-ra/4))/2;
+  $('matRow').classList.toggle('hide',intel);
+  $('rarityRow').classList.toggle('hide',intel);
+  $('subjectRow').classList.toggle('hide',!intel);
+  $('unitRow').classList.toggle('hide',!intel);
+  $('placeRow').classList.toggle('hide',$('place').value!=='perso');
+  $('qtyHint').textContent=(intel?'La quantité se calcule d’après le type et le rang (solo 3 à 6, groupe 6 à 12).':'La quantité se calcule d’après le type, le rang et la rareté (solo 15 à 25, groupe 30 à 55).')+' Tu peux la modifier ensuite.';
+  if(which==='mission'&&intel)$('unit').value=unit;
+  if(which==='rank'||which==='init')$('reward').value=REW[ri];
+  if(['rank','rarity','type','init'].includes(which)||intel!==wasIntel){
+    const [lo,hi]=intel?(solo?[3,6]:[6,12]):(solo?[15,25]:[30,55]);
+    const t=intel?ri/6:(ri/6+(1-ra/4))/2;
     $('qty').value=Math.round(lo+(hi-lo)*t);
   }
+  wasIntel=intel;
+}
+function loadPreset(code){
+  const p=PRESETS[code];if(!p)return;
+  $('preset').value=code;
+  $('rank').value=RANKS.indexOf(code[0]);$('num').value=+code.slice(2);
+  $('title').value=p.title;$('type').value=p.type;$('mission').value=p.mission;
+  $('mat').value=p.mat||'';$('rarity').value=p.rarity||0;
+  $('subject').value=p.subject||'';$('unit').value=p.unit||UNIT[p.mission]||'indices';
+  $('place').value='perso';$('placeCustom').value=p.place;
+  $('desc').value=p.desc||'';$('bonus').value=p.bonus||BONUS;$('party').value=5;
+  recalc('init');
+}
+function objective(){
+  const m=$('mission').value,q=Math.max(1,+$('qty').value||1);
+  if(UNIT[m]){
+    const u=$('unit').value,sub=$('subject').value.trim();
+    return(u==='indices'?'Rapporter ':'Recueillir ')+q+' '+(q===1?u.slice(0,-1):u)+(sub?' '+sub:'');
+  }
+  return VERB[m]+' '+q+' × '+($('mat').value.trim()||'matériaux')+' (rareté : '+RAR[+$('rarity').value]+')';
 }
 function get(){
   const ri=+$('rank').value, solo=$('type').value==='solo';
   const n=Math.max(1,+$('num').value||1);
   return{club:$('club').value.trim()||'Le club',rank:RANKS[ri],rname:RNAME[ri],
     code:RANKS[ri]+'-'+String(n).padStart(3,'0'),title:$('title').value.trim()||'Quête sans titre',
-    solo,type:solo?'Solo':'En groupe',mission:$('mission').value,mat:$('mat').value.trim()||'matériaux',
-    rar:RAR[+$('rarity').value],qty:+$('qty').value||1,place:$('place').value.trim(),
+    solo,type:solo?'Solo':'En groupe',mission:$('mission').value,goal:objective(),
+    place:$('place').value==='perso'?($('placeCustom').value.trim()||'À préciser'):$('place').value,
+    contact:$('contact').value.trim()||'Un Ancien du club',
+    report:UNIT[$('mission').value]?'Rapport écrit obligatoire : indices ou informations, sources et témoins.':'Un rapport est à remettre, même en cas d’échec.',
     desc:$('desc').value.trim(),reward:+$('reward').value||0,bonus:$('bonus').value.trim(),party:+$('party').value||5};
 }
 function money(n){return n.toLocaleString('fr-FR')+' couronnes'}
 function makeText(s){
   const L=['【'+s.club+' — Quête '+s.code+'】',s.title,'Rang '+s.rank+' ('+s.rname+') · '+s.type+' · '+s.mission,''];
+  L.push('Lieu : '+s.place);
   if(s.desc)L.push('Description : '+s.desc);
-  if(s.place)L.push('Lieu : '+s.place);
-  L.push('Objectif : '+VERB[s.mission]+' '+s.qty+' × '+s.mat+' (rareté : '+s.rar+')');
+  L.push('Objectif : '+s.goal);
   L.push('Participants : '+(s.solo?'1 (solo)':'jusqu’à '+s.party));
   L.push('Récompense : '+money(s.reward)+(s.solo?'':' par personne')+(s.bonus?' + bonus possible : '+s.bonus:''));
+  L.push('','Quête à rendre','Personne à contacter : '+s.contact,s.report,'');
   L.push('Contrat émis par les Anciens de '+s.club+'.');
   return L.join('\n');
 }
@@ -128,7 +152,7 @@ function wrapLines(c,t,mw){
   const out=[];
   String(t).split('\n').forEach(p=>{
     let line='';
-    p.split(/\s+/).forEach(w=>{
+    p.split(/[ \t]+/).forEach(w=>{
       const test=line?line+' '+w:w;
       if(c.measureText(test).width>mw&&line){out.push(line);line=w}else line=test;
     });
@@ -181,13 +205,13 @@ function render(c,s,draw){
   function block(label,text){put(label,'700 24px '+F,RED,X,'left',34,MW);put(text,'500 29px '+F,INK,X,'left',46,MW);y+=26}
   put(s.club,'800 54px '+F,INK,CX,'center',64,MW);
   put('Quête n° '+s.code,'500 26px '+F,BR,CX,'center',40,MW);
-  y+=6;rule();y+=48;
+  y+=6;rule();y+=66;
   put(s.title,'800 50px '+F,INK,CX,'center',64,MW);
   put('Rang '+s.rank+' · '+s.rname+' · '+s.type+' · '+s.mission,'500 24px '+F,BR,CX,'center',36,MW);
   y+=34;
+  block('Lieu',s.place);
   if(s.desc)block('Description',s.desc);
-  if(s.place)block('Lieu',s.place);
-  block('Objectif',VERB[s.mission]+' '+s.qty+' × '+s.mat+' (rareté : '+s.rar+')');
+  block('Objectif',s.goal);
   block('Participants',s.solo?'1 aventurier (solo)':'Jusqu’à '+s.party+' aventuriers');
   const yr=y;
   put('Récompense','700 24px '+F,RED,X,'left',34,MW);
@@ -196,7 +220,11 @@ function render(c,s,draw){
   if(!s.solo)put('par personne','500 24px '+F,BR,X,'left',34,430);
   if(s.bonus)put('+ Bonus possible : '+s.bonus,'500 26px '+F,INK,X,'left',38,430);
   if(draw)seal(c,W-X-60,yr+100,s.rank);
-  y+=30;rule();y+=48;
+  y=Math.max(y+30,yr+190);rule();y+=48;
+  put('Quête à rendre','800 34px '+F,INK,X,'left',50,MW);
+  block('Personne à contacter',s.contact);
+  y-=18;put(s.report,'500 24px '+F,BR,X,'left',36,MW);
+  y+=20;rule();y+=48;
   put('Contrat émis par les Anciens de '+s.club,'500 22px '+F,BR,CX,'center',34,MW);
   return y;
 }
@@ -211,8 +239,9 @@ function draw(){
   $('out').value=makeText(s);
 }
 function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
-['club','num','title','mat','qty','place','desc','reward','bonus','party','mission'].forEach(id=>$(id).addEventListener('input',schedule));
-['rank','type','rarity'].forEach(id=>$(id).addEventListener('input',()=>{recalc(id);schedule()}));
+['club','num','title','mat','qty','placeCustom','subject','unit','contact','desc','reward','bonus','party'].forEach(id=>$(id).addEventListener('input',schedule));
+['rank','type','rarity','mission','place'].forEach(id=>$(id).addEventListener('input',()=>{recalc(id);schedule()}));
+$('preset').addEventListener('input',()=>{loadPreset($('preset').value);schedule()});
 const msg=t=>{$('msg').textContent=t};
 $('png').addEventListener('click',()=>{
   const s=get();
@@ -231,6 +260,7 @@ $('copy').addEventListener('click',async()=>{
   catch(e){$('out').select();try{document.execCommand('copy');msg('Texte copié.')}catch(e2){msg('Sélectionne le texte et copie-le à la main.')}}
 });
 recalc('init');
+loadPreset(new URLSearchParams(location.search).get('quete'));
 draw();
 if(document.fonts&&document.fonts.load){
   Promise.all(['500 24px "Shippori Mincho"','700 24px "Shippori Mincho"','800 40px "Shippori Mincho"'].map(f=>document.fonts.load(f,'初心AaÉé'))).then(draw).catch(()=>{});
